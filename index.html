@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marrow Body Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning; calm, exact, like a good printed atlas
+   IDEA an anatomical atlas plate that is alive: pick a structure, the rest turns to glass, a fine leader line names it
+   PICTURE the real 3D body, full height, colour-coded by the conventions anatomists use (bone ivory, artery red, vein blue, nerve yellow)
+   COLOUR plain white ground (deep graphite at night), ink text; colour belongs only to the anatomy
+   TYPE Newsreader for structure names (plate labels), Instrument Sans for everything you operate
+   LAYOUT laptop: index rail left, body centre, plate card right; phone: body fills the screen, a sheet below holds search, systems and the card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#15161a,#ecebe6);--mute:light-dark(#62656c,#9ea1a7);--faint:light-dark(#8d9097,#6f7278);--line:light-dark(#e6e6e4,#26282c);--hover:light-dark(#f2f2f0,#1b1c20);--panel:light-dark(rgba(255,255,255,.9),rgba(18,19,22,.9));--chip:light-dark(#f3f3f1,#1d1e22);--glass:light-dark(#3b4250,#c9d0db);--ok:light-dark(#1d7a48,#5cc68b);--bad:light-dark(#b42a20,#f0776c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+/* Where scrollbars take room (Windows), keep them slim and in the page's colours. */
+#rail,#card,#results{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#stage{position:fixed;inset:0;touch-action:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lead path{fill:none;stroke:var(--ink);stroke-width:1}
+#lead circle{fill:var(--ink);stroke:var(--bg);stroke-width:2.5}
+.serif{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.01em}
+/* Rail */
+#rail{position:fixed;left:0;top:0;bottom:0;width:316px;padding:26px 20px 16px max(24px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px;overflow:auto;z-index:2;background:linear-gradient(90deg,var(--bg) 70%,transparent)}
+#rail[hidden]{display:none}
+#rail h1{font:400 34px/1.05 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0}
+#rail .sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+.search{position:relative}
+.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px 0 38px;background:var(--bg);font-size:16px}
+.search input:focus{outline:none;border-color:var(--ink)}
+.search svg{position:absolute;left:12px;top:13px;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:1.6}
+#results{position:absolute;left:0;right:0;top:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.08);overflow:hidden;z-index:5}
+#results button{display:flex;width:100%;text-align:left;padding:9px 12px;gap:10px;align-items:baseline}
+#results button[aria-selected=true],#results button:hover{background:var(--hover)}
+#results small{color:var(--mute);margin-left:auto;white-space:nowrap;font-size:13px}
+.head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:500}
+.presets{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:8px}
+.presets button{flex:auto;height:30px;padding:0 5px;border-radius:15px;background:var(--chip);font-size:13px}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#systems{list-style:none;margin:0;padding:0}
+.sys{display:flex;align-items:center;gap:11px;width:100%;min-height:34px;padding:4px 6px;border-radius:8px;text-align:left}
+.sys:hover{background:var(--hover)}
+.sys i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c)}
+.sys span{flex:1}
+.sys small{color:var(--faint);font-size:13px;font-variant-numeric:tabular-nums}
+.sys b{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sys b::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:transform .2s}
+.sys[aria-pressed=true] b{background:var(--ink)}
+.sys[aria-pressed=true] b::after{transform:translateX(12px)}
+.sys[aria-pressed=false] span{color:var(--mute)}
+.sexsw{display:flex;gap:2px;margin:0 0 10px;padding:2px;border-radius:10px;background:var(--chip)}
+.sexsw button{flex:1;height:30px;padding:0 11px;border-radius:8px;font-size:13px;color:var(--mute)}
+.sexsw button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+#tours{display:grid;gap:2px}
+.tour{text-align:left;padding:6px 6px;border-radius:8px;display:grid;gap:1px}
+.tour:hover{background:var(--hover)}
+.tour strong{font-weight:500}
+.tour span{color:var(--mute);font-size:13px}
+#credit{margin-top:auto;color:var(--faint);font-size:12px;line-height:1.45}
+/* Card */
+#card h2:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#card{position:fixed;right:max(20px,env(safe-area-inset-right,0px));top:20px;width:372px;max-height:calc(100% - 40px);overflow:auto;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;z-index:3}
+#card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#card h2{font:400 34px/1.06 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+#card .meta{color:var(--mute);margin:8px 0 0;font-size:14px}
+#card .meta i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;margin-right:7px;vertical-align:0}
+#card p.note{margin:14px 0 0;font-size:16px;line-height:1.55}
+.x{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--chip)}
+.x svg{width:14px;height:14px;stroke:var(--ink);stroke-width:1.8}
+.nw{white-space:nowrap}
+.feel{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--chip)}
+.feel h3{font-size:13px;color:var(--mute);font-weight:500;margin:0 0 3px}
+.feel p{margin:0;font-size:15px;line-height:1.5}
+.sect{margin-top:16px}
+.sect h3{font-size:13px;color:var(--mute);font-weight:500;margin:0 0 7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:32px;padding:5px 11px;border-radius:16px;background:var(--chip);font-size:13.5px;text-align:left;line-height:1.3}
+.chips .more{align-self:center;color:var(--mute);font-size:13px;padding:0 4px}
+.chip:hover{background:var(--line)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip.strong{background:var(--ink);color:var(--bg)}
+.ask form{display:flex;gap:6px}
+.ask input{flex:1;height:40px;border:1px solid var(--line);border-radius:20px;padding:0 14px;background:var(--bg);font-size:16px}
+.ask input:focus{outline:none;border-color:var(--ink)}
+.ask button[type=submit]{width:40px;height:40px;border-radius:20px;background:var(--ink);display:grid;place-items:center;flex:none}
+.ask button[type=submit] svg{width:16px;height:16px;stroke:var(--bg);stroke-width:2;fill:none}
+.ask .chips{margin-top:8px}
+.answer{margin-top:10px;font-size:15px;line-height:1.55;white-space:pre-wrap}
+.cut{display:flex;align-items:center;gap:14px;margin-top:14px}
+.cut input{flex:1;min-width:0;height:34px;margin:0;accent-color:var(--ink)}
+#card p.note.answer.wait,.answer.wait{color:var(--mute)}
+.tournav{display:flex;align-items:center;gap:8px;margin-top:18px}
+.tournav button{height:40px;padding:0 16px;border-radius:20px;background:var(--chip);font-weight:500}
+.tournav button.go{background:var(--ink);color:var(--bg);margin-left:auto}
+.tournav button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:5px}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--ink);width:16px}
+.eyebrow{font-size:13px;color:var(--mute);margin:0 0 6px}
+.opts{display:grid;gap:6px;margin-top:16px}
+.opt{min-height:46px;padding:10px 14px;border-radius:12px;text-align:left;border:1px solid var(--line);font-size:15.5px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.opt:not(:disabled):hover{border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent);font-weight:500}
+.opt.right::after{content:"Correct";color:var(--ok);font-size:13px}
+.opt.wrong{border-color:var(--bad);text-decoration:line-through;text-decoration-color:var(--bad)}
+.opt.wrong::after{content:"Your answer";color:var(--bad);font-size:13px;text-decoration:none;display:inline-block}
+.opt.dim{color:var(--faint)}
+.hint{color:var(--mute);font-size:14px;margin:12px 0 0}
+.quizbtn strong::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:1px}
+/* View controls */
+#views{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:calc(50% + var(--shift,0px));transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:22px;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);z-index:2}
+#views button{height:34px;padding:0 13px;border-radius:17px;font-size:13.5px;white-space:nowrap}
+#views button:hover{background:var(--hover)}
+#views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tip{position:fixed;pointer-events:none;z-index:4;padding:4px 9px;border-radius:7px;background:var(--ink);color:var(--bg);font-size:13px;white-space:nowrap;transform:translate(12px,12px)}
+#loading{position:fixed;left:calc(50% + var(--shift,0px));top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--mute);z-index:1;font-size:14px}
+#loading .bar{width:160px;height:2px;background:var(--line);margin:10px auto 0;border-radius:1px;overflow:hidden}
+#loading .bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.grab{display:none}
+@media (min-width:601px) and (max-width:1060px){
+  #rail{width:340px;background:var(--bg);border-right:1px solid var(--line)}
+  #card{left:0;top:0;bottom:0;right:auto;width:340px;max-height:none;border-radius:0;border-width:0 1px 0 0;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;padding:26px 22px 22px max(22px,env(safe-area-inset-left,0px))}
+  #card h2{font-size:30px}
+}
+@media (max-width:600px){
+  #rail{top:auto;left:0;right:0;width:auto;max-height:46svh;padding:8px max(16px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));gap:12px;background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);border-radius:18px 18px 0 0;transition:max-height .3s}
+  #rail h1{font-size:26px}
+  #rail .sub{display:none}
+  .titlerow{display:flex;align-items:baseline;justify-content:space-between}
+  #systems{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  #systems li{flex:none}
+  .sexsw{flex:none;margin:0;border-radius:17px}
+  .sexsw button{height:30px;border-radius:15px}
+  .sys{flex:none;width:auto;background:var(--chip);border-radius:17px;min-height:34px;padding:0 12px 0 10px;gap:7px;font-size:13.5px}
+  .sys b,.sys small{display:none}
+  .sys[aria-pressed=false]{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+  .sys[aria-pressed=false] i{opacity:.35}
+  #tours{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none}
+  .tour{flex:none;background:var(--chip);border-radius:12px;padding:8px 12px;max-width:220px}
+  .tour span{display:none}
+  .presets{flex-wrap:nowrap;overflow-x:auto;margin:0}
+  .presets button{flex:none;padding:0 11px}
+  #credit{font-size:11px;margin:0}
+  #layers{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:0 max(16px,env(safe-area-inset-left,0px))}
+  #layers .head,#toursec .head{display:none}
+  #layers .presets{flex:none;padding-right:8px;border-right:1px solid var(--line)}
+  #layers #systems{flex:none;overflow:visible}
+  .presets button{height:34px;border-radius:17px}
+  #tours{margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:0 max(16px,env(safe-area-inset-left,0px))}
+  #card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:52svh;border-radius:18px 18px 0 0;padding:10px max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px));border-width:1px 0 0}
+  #card h2{font-size:28px}
+  .grab{display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+  #views{top:max(12px,env(safe-area-inset-top,0px));bottom:auto;left:auto;right:max(12px,env(safe-area-inset-right,0px));transform:none}
+  #views button{padding:0 10px}
+  /* The sheet clips overflow, so results sit in its flow and replace the rest of it while searching. */
+  #results{position:static;max-height:34svh;overflow:auto;margin-top:8px}
+  #rail.searching>*:not(.search):not(:has(.search)){display:none}
+  #loading{top:35%}
+}
+@media (min-width:601px) and (max-height:980px) and (pointer:fine){.sys{min-height:31px}#rail{gap:14px}.tour span{display:none}.tour{padding:5px 6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Windows contrast themes replace every colour, so state is drawn with the system's own. */
+@media (forced-colors:active){
+  .sys i,.sys b,.sys b::after,#card .meta i,.dots i,.quizbtn strong::before,#loading .bar i{forced-color-adjust:none}
+  .sys b{background:Canvas;box-shadow:inset 0 0 0 1px CanvasText}
+  .sys b::after,.dots i{background:CanvasText}
+  .sys[aria-pressed=true] b{background:Highlight}
+  .sys[aria-pressed=true] b::after{background:HighlightText}
+  .presets button[aria-pressed=true],.sexsw button[aria-pressed=true],#views button[aria-pressed=true],.chip[aria-pressed=true],.dots i.on,#results button[aria-selected=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .chip,.x,.presets button,.sexsw button{border:1px solid CanvasText}
+  #lead path{stroke:CanvasText}
+}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl" tabindex="0" aria-label="3D body. Drag to turn, pinch or scroll to zoom, tap a structure to learn about it."></canvas><svg id="lead" aria-hidden="true"></svg></div>
+<div id="loading"><div id="loadtext">Loading the body</div><div class="bar"><i id="loadbar"></i></div></div>
+
+<aside id="rail" aria-label="Find and filter">
+  <div class="titlerow">
+    <div><h1>Marrow Body Atlas</h1><p class="sub">Tap any part of the body to bring it forward and learn what it does.</p></div>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+    <input id="q" type="search" placeholder="Search: femur, kneecap, aorta…" autocomplete="off" aria-label="Search structures" aria-controls="results" role="combobox" aria-autocomplete="list" aria-expanded="false">
+    <p id="qstatus" class="sr" role="status"></p>
+    <div id="results" role="listbox" hidden></div>
+  </div>
+  <section id="layers">
+    <div class="head"><span>Layers</span><span id="count"></span></div>
+    <div class="sexsw" id="sexsw" role="group" aria-label="Figure"><button data-sex="male" aria-pressed="true">Male</button><button data-sex="female" aria-pressed="false">Female</button></div>
+    <div class="presets" id="presets">
+      <button data-p="skin" aria-pressed="false" title="The body from outside">Skin</button>
+      <button data-p="atlas" aria-pressed="true" title="Muscles on one side, organs and bones on the other">Atlas</button>
+      <button data-p="muscle" aria-pressed="false" title="The muscle layer under the skin">Muscles</button>
+      <button data-p="organs" aria-pressed="false" title="Organs, vessels and brain inside the skeleton">Organs</button>
+      <button data-p="bones" aria-pressed="false" title="The skeleton alone">Bones</button>
+    </div>
+    <ul id="systems"></ul>
+  </section>
+  <section id="toursec">
+    <div class="head"><span>Learn</span></div>
+    <div id="tours"></div>
+  </section>
+  <p id="credit"></p>
+</aside>
+
+<article id="card" hidden aria-live="polite"></article>
+<div id="views" role="group" aria-label="View">
+  <button data-v="front" aria-pressed="true">Front</button><button data-v="side" aria-pressed="false">Side</button><button data-v="back" aria-pressed="false">Back</button><button data-v="fit" aria-label="Show the whole body">Whole body</button>
+</div>
+<div id="tip" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.module.js">
+<link rel="modulepreload" href="./content.js">
+<link rel="modulepreload" href="./structures.js">
+<link rel="modulepreload" href="./body.js">
+<link rel="modulepreload" href="./pack.js">
+<link rel="modulepreload" href="./src/figure.js">
+<link rel="modulepreload" href="./src/state.js">
+<link rel="modulepreload" href="./src/util.js">
+<link rel="modulepreload" href="./src/stage.js">
+<link rel="modulepreload" href="./src/look.js">
+<link rel="modulepreload" href="./src/selection.js">
+<link rel="modulepreload" href="./src/card.js">
+<link rel="preload" as="fetch" crossorigin href="./model-assets/parts.json">
+<link rel="preload" as="fetch" crossorigin href="./model-assets/female-warp.json">
+<link rel="preload" as="fetch" crossorigin href="./model-assets/preview.pack.txt">
+<script type="module" src="./app.js"></script>
+</body>
+</html>
