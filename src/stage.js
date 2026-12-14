@@ -32,7 +32,7 @@ const rim = new THREE.DirectionalLight(0xffffff, 0.6); scene.add(rim);
 export const camera = new THREE.PerspectiveCamera(24, 1, 0.01, 30);
 export const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.09; controls.rotateSpeed = 0.7;
-controls.minDistance = 0.18; controls.maxDistance = 9; controls.zoomSpeed = 0.9;
+controls.minDistance = 0.18; controls.maxDistance = 9; controls.zoomSpeed = 0.9; controls.panSpeed = 0.85;
 controls.minPolarAngle = 0.15; controls.maxPolarAngle = Math.PI - 0.15;
 
 // The lamps and the room's light turn with the camera, so the back is as well lit as the front.
@@ -171,4 +171,33 @@ export function fitAll(animate = true, dir) {
   if (!animate) { const c = b.getCenter(new THREE.Vector3()); controls.target.copy(c); camera.position.copy(c).add(new THREE.Vector3(0, 0.08, 1)); }
   frameBox(b, dir || (animate ? null : view.fitDir || DIRS.front), animate ? 900 : 0, 1.1);
   if (!animate) view.anim(performance.now() + 1);
+}
+export function zoomBy(factor) {
+  const offset = camera.position.clone().sub(controls.target);
+  if (offset.lengthSq() === 0) return;
+  view.refit = false; view.fitDir = null;
+  const next = THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance);
+  offset.setLength(next);
+  tween(controls.target.clone(), controls.target.clone().add(offset), 200);
+}
+export function orbitBy(dAzimuth, dPolar) {
+  const offset = camera.position.clone().sub(controls.target);
+  if (offset.lengthSq() === 0) return;
+  view.refit = false; view.fitDir = null;
+  const sph = new THREE.Spherical().setFromVector3(offset);
+  sph.theta += dAzimuth;
+  sph.phi = THREE.MathUtils.clamp(sph.phi + dPolar, controls.minPolarAngle, controls.maxPolarAngle);
+  offset.setFromSpherical(sph);
+  tween(controls.target.clone(), controls.target.clone().add(offset), 180);
+}
+export function panBy(dx, dy) {
+  const dist = camera.position.distanceTo(controls.target);
+  if (dist === 0) return;
+  view.refit = false; view.fitDir = null;
+  camera.updateMatrix();
+  const step = dist * 0.12;
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+  const camUp = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+  const delta = right.multiplyScalar(dx * step).addScaledVector(camUp, dy * step);
+  tween(controls.target.clone().add(delta), camera.position.clone().add(delta), 180);
 }

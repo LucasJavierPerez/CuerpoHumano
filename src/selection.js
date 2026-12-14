@@ -55,7 +55,7 @@ export function afterSelect({frame = true, hash = true, dir, fly = true, keepAsk
   if (!dir && fly) dir = inHead ? profileDir(S.sel.ids) : repro ? DIRS.front : bestDir(S.sel.ids);
   if (!keepAsking) stopAnswer();
   const vk = dir && Object.keys(DIRS).find((k) => DIRS[k].equals(dir));
-  for (const x of document.querySelectorAll('#views button')) x.setAttribute('aria-pressed', !!dir && x.dataset.v === vk);
+  for (const x of document.querySelectorAll('#views button[data-v]')) x.setAttribute('aria-pressed', !!dir && x.dataset.v === vk);
   hideResults();
   renderCard(); applyState(); measureInsets(); setOffset();
   showShift();

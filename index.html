@@ -121,10 +121,22 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .hint{color:var(--mute);font-size:14px;margin:12px 0 0}
 .quizbtn strong::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:1px}
 /* View controls */
-#views{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:calc(50% + var(--shift,0px));transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:22px;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);z-index:2}
+#views{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:calc(50% + var(--shift,0px));transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:22px;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);z-index:2}
 #views button{height:34px;padding:0 13px;border-radius:17px;font-size:13.5px;white-space:nowrap}
 #views button:hover{background:var(--hover)}
 #views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#views button.ic{width:34px;padding:0;display:grid;place-items:center;font-size:16px;font-weight:500}
+#views .sep{width:1px;height:18px;background:var(--line);margin:0 3px;flex:none}
+#helppop{position:fixed;bottom:calc(max(20px,env(safe-area-inset-bottom,0px)) + 52px);left:calc(50% + var(--shift,0px));transform:translateX(-50%);width:min(360px,calc(100vw - 32px));background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;z-index:4;box-shadow:0 10px 28px rgba(0,0,0,.08)}
+#helppop[hidden]{display:none}
+#helppop .htop{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+#helppop h2{font:400 22px/1.1 Newsreader,Georgia,serif;letter-spacing:-.01em;margin:0}
+#helppop h3{font-size:12px;color:var(--mute);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 6px}
+#helppop h3:first-of-type{margin-top:0}
+#helppop dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;font-size:13.5px}
+#helppop dt{color:var(--ink);font-weight:500;white-space:nowrap}
+#helppop dd{margin:0;color:var(--mute);text-align:right}
+#helppop kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;background:var(--chip);border:1px solid var(--line);font:500 12px/1.45 inherit;color:var(--ink);text-align:center}
 #tip{position:fixed;pointer-events:none;z-index:4;padding:4px 9px;border-radius:7px;background:var(--ink);color:var(--bg);font-size:13px;white-space:nowrap;transform:translate(12px,12px)}
 #loading{position:fixed;left:calc(50% + var(--shift,0px));top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--mute);z-index:1;font-size:14px}
 #loading .bar{width:160px;height:2px;background:var(--line);margin:10px auto 0;border-radius:1px;overflow:hidden}
@@ -163,8 +175,10 @@ button{cursor:pointer;background:none;border:0;padding:0}
   #card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:52svh;border-radius:18px 18px 0 0;padding:10px max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px));border-width:1px 0 0}
   #card h2{font-size:28px}
   .grab{display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
-  #views{top:max(12px,env(safe-area-inset-top,0px));bottom:auto;left:auto;right:max(12px,env(safe-area-inset-right,0px));transform:none}
-  #views button{padding:0 10px}
+  #views{top:max(12px,env(safe-area-inset-top,0px));bottom:auto;left:auto;right:max(12px,env(safe-area-inset-right,0px));transform:none;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
+  #views button{padding:0 9px}
+  #views button.ic{width:32px;padding:0}
+  #helppop{top:calc(max(12px,env(safe-area-inset-top,0px)) + 50px);bottom:auto;left:12px;right:12px;width:auto;transform:none;max-height:46svh;overflow:auto}
   /* The sheet clips overflow, so results sit in its flow and replace the rest of it while searching. */
   #results{position:static;max-height:34svh;overflow:auto;margin-top:8px}
   #rail.searching>*:not(.search):not(:has(.search)){display:none}
@@ -180,13 +194,13 @@ button{cursor:pointer;background:none;border:0;padding:0}
   .sys[aria-pressed=true] b{background:Highlight}
   .sys[aria-pressed=true] b::after{background:HighlightText}
   .presets button[aria-pressed=true],.sexsw button[aria-pressed=true],#views button[aria-pressed=true],.chip[aria-pressed=true],.dots i.on,#results button[aria-selected=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
-  .chip,.x,.presets button,.sexsw button{border:1px solid CanvasText}
+  .chip,.x,.presets button,.sexsw button,#helppop kbd{border:1px solid CanvasText}
   #lead path{stroke:CanvasText}
 }
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="gl" tabindex="0" aria-label="3D body. Drag to turn, pinch or scroll to zoom, tap a structure to learn about it."></canvas><svg id="lead" aria-hidden="true"></svg></div>
+<div id="stage"><canvas id="gl" tabindex="0" aria-label="3D body. Drag to rotate, right-drag or Shift-drag to pan, scroll or pinch to zoom, click or tap a structure to learn about it. Press question mark for keyboard shortcuts."></canvas><svg id="lead" aria-hidden="true"></svg></div>
 <div id="loading"><div id="loadtext">Loading the body</div><div class="bar"><i id="loadbar"></i></div></div>
 
 <aside id="rail" aria-label="Find and filter">
@@ -220,8 +234,28 @@ button{cursor:pointer;background:none;border:0;padding:0}
 
 <article id="card" hidden aria-live="polite"></article>
 <div id="views" role="group" aria-label="View">
-  <button data-v="front" aria-pressed="true">Front</button><button data-v="side" aria-pressed="false">Side</button><button data-v="back" aria-pressed="false">Back</button><button data-v="fit" aria-label="Show the whole body">Whole body</button>
+  <button data-v="front" aria-pressed="true">Front</button><button data-v="side" aria-pressed="false">Side</button><button data-v="back" aria-pressed="false">Back</button><button data-v="fit" aria-label="Show the whole body">Whole body</button><span class="sep" aria-hidden="true"></span><button class="ic" data-act="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button class="ic" data-act="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="ic" id="helpbtn" aria-pressed="false" aria-expanded="false" aria-controls="helppop" aria-label="Navigation controls" title="Controls (?)">?</button>
 </div>
+<section id="helppop" hidden role="dialog" aria-labelledby="helptitle">
+  <div class="htop"><h2 id="helptitle">Controls</h2><button class="x" id="helpclose" aria-label="Close controls"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <h3>Mouse &amp; Touch</h3>
+  <dl>
+    <dt>Rotate</dt><dd>Drag · 1-finger drag</dd>
+    <dt>Zoom</dt><dd>Scroll · Pinch</dd>
+    <dt>Pan</dt><dd>Right-drag · <kbd>Shift</kbd> + drag · 2-finger drag</dd>
+    <dt>Inspect</dt><dd>Click or tap any structure</dd>
+  </dl>
+  <h3>Keyboard</h3>
+  <dl>
+    <dt>Zoom</dt><dd><kbd>+</kbd> / <kbd>−</kbd></dd>
+    <dt>Rotate</dt><dd><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dd>
+    <dt>Pan</dt><dd><kbd>Shift</kbd> + arrows</dd>
+    <dt>Whole body</dt><dd><kbd>0</kbd></dd>
+    <dt>Search</dt><dd><kbd>/</kbd></dd>
+    <dt>Close</dt><dd><kbd>Esc</kbd></dd>
+    <dt>Controls</dt><dd><kbd>?</kbd></dd>
+  </dl>
+</section>
 <div id="tip" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>

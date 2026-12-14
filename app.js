@@ -7,7 +7,7 @@ import {GROUPS, TOURS, displayName} from './content.js';
 import {S, adopt, groupParts, selSlug, current, standAs, isSkinDetail} from './src/state.js';
 import {$, plain, narrow} from './src/util.js';
 import {renderer, scene, canvas, camera, controls, view, redraw, insets, DIRS, skinMat, ghostMat, sharpRatio, aimLights,
-  lightTheRoom, loadFailed, measureInsets, setOffset, resize, frameBox, fitAll, boxOf, tween} from './src/stage.js';
+  lightTheRoom, loadFailed, measureInsets, setOffset, resize, frameBox, fitAll, boxOf, tween, zoomBy, orbitBy, panBy} from './src/stage.js';
 import {fitMask, attach, applyState, applyHover, aimCut} from './src/look.js';
 import {buildRail, syncRail, updateCounts, applyPreset} from './src/rail.js';
 import {renderCard, refreshNear, refreshLength, cardFocus} from './src/card.js';
@@ -180,14 +180,27 @@ $('#results').addEventListener('click', (e) => { const b = e.target.closest('but
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.search')) hideResults(); });
 
 // ---------- Views ----------
-const setView = (name) => { for (const x of document.querySelectorAll('#views button')) x.setAttribute('aria-pressed', x.dataset.v === name); };
+const setView = (name) => { for (const x of document.querySelectorAll('#views button[data-v]')) x.setAttribute('aria-pressed', x.dataset.v === name); };
+function setHelp(open) {
+  const pop = $('#helppop'), btn = $('#helpbtn');
+  pop.hidden = !open;
+  btn.setAttribute('aria-pressed', open);
+  btn.setAttribute('aria-expanded', open);
+}
 $('#views').addEventListener('click', (e) => {
-  const v = e.target.closest('button')?.dataset.v; if (!v) return;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'helpbtn') { setHelp($('#helppop').hidden); return; }
+  const {v, act} = b.dataset;
+  if (act === 'zoom-in') { setView(null); zoomBy(0.75); return; }
+  if (act === 'zoom-out') { setView(null); zoomBy(1 / 0.75); return; }
+  if (!v) return;
   setView(v === 'fit' ? null : v);
   if (v === 'fit') { if (S.sel) clearSel(); else fitAll(true); }
   else if (S.sel?.ids.size) frameBox(boxOf(S.sel.ids), DIRS[v]);
   else fitAll(true, DIRS[v]);
 });
+$('#helpclose').addEventListener('click', () => setHelp(false));
+document.addEventListener('pointerdown', (e) => { if (!$('#helppop').hidden && !e.target.closest('#helppop, #helpbtn')) setHelp(false); });
 let gesture = false;
 controls.addEventListener('end', () => { gesture = false; });
 controls.addEventListener('change', () => { if (gesture) { view.refit = false; view.fitDir = null; } });
@@ -228,11 +241,24 @@ canvas.addEventListener('pointermove', (e) => {
 });
 canvas.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); $('#tip').hidden = true; if (S.hoverId) { S.hoverId = null; applyHover(); } });
 addEventListener('keydown', (e) => {
-  if (e.target.matches('input')) return;
-  if (e.key === 'Escape') { S.quiz = null; if (S.sel?.tour) endTour(); else if (S.sel) clearSel(); }
-  if (S.sel?.tour && e.key === 'ArrowRight') stepTour(1);
-  if (S.sel?.tour && e.key === 'ArrowLeft') stepTour(-1);
-  if (e.key === '/') { e.preventDefault(); $('#q').focus(); }
+  if (e.target.matches('input, textarea, select, [contenteditable]')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape') {
+    if (!$('#helppop').hidden) { setHelp(false); return; }
+    S.quiz = null; if (S.sel?.tour) endTour(); else if (S.sel) clearSel();
+    return;
+  }
+  if (e.key === '?') { e.preventDefault(); setHelp($('#helppop').hidden); return; }
+  if (e.key === '/') { e.preventDefault(); $('#q').focus(); return; }
+  if (e.key === '+' || e.key === '=') { e.preventDefault(); setView(null); zoomBy(0.75); return; }
+  if (e.key === '-' || e.key === '_') { e.preventDefault(); setView(null); zoomBy(1 / 0.75); return; }
+  if (e.key === '0') { e.preventDefault(); setView(null); if (S.sel) clearSel(); else fitAll(true); return; }
+  if (S.sel?.tour && !e.shiftKey && e.key === 'ArrowRight') { stepTour(1); return; }
+  if (S.sel?.tour && !e.shiftKey && e.key === 'ArrowLeft') { stepTour(-1); return; }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); setView(null); e.shiftKey ? panBy(-1, 0) : orbitBy(-0.22, 0); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); setView(null); e.shiftKey ? panBy(1, 0) : orbitBy(0.22, 0); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); setView(null); e.shiftKey ? panBy(0, 1) : orbitBy(0, -0.16); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); setView(null); e.shiftKey ? panBy(0, -1) : orbitBy(0, 0.16); }
 });
 
 // ---------- Loop ----------
