@@ -49,7 +49,7 @@ function profileDir(ids) {
 const SMALL = 0.09;  // an eye or a gland: come closer, or it is a dot in the head
 export function afterSelect({frame = true, hash = true, dir, fly = true, keepAsking = false} = {}) {
   // The brain reads best in profile, the way every atlas draws it.
-  const inHead = [...S.sel.ids].map((id) => S.byId.get(id)).every((p) => p && p.sys === 'nervous' && p.region === 'Head' && !/^(eye|lens|cornea|iris|pupil|ciliary body|retina)$/i.test(plain(p.name)));
+  const inHead = [...S.sel.ids].map((id) => S.byId.get(id)).every((p) => p && p.sys === 'nervous' && p.region === 'Cabeza' && !/^(eye|lens|cornea|iris|pupil|ciliary body|retina)$/i.test(plain(p.name)));
   // Reproductive organs are taught from the front, as every atlas draws them.
   const repro = [...S.sel.ids].every((id) => S.byId.get(id)?.sys === 'reproductive');
   if (!dir && fly) dir = inHead ? profileDir(S.sel.ids) : repro ? DIRS.front : bestDir(S.sel.ids);

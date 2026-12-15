@@ -58,19 +58,19 @@ export function skinIsSolid() {
 
 function region(p) {
   const [x, y] = [p.centroid[0], p.centroid[1] / S.H];
-  if (p.sys === 'reproductive') return y < 0.65 ? 'Pelvis' : 'Chest';
-  if (p.sys === 'skin') return 'Whole body'; const ax = Math.abs(x) / S.H;
+  if (p.sys === 'reproductive') return y < 0.65 ? 'Pelvis' : 'Tórax';
+  if (p.sys === 'skin') return 'Cuerpo completo'; const ax = Math.abs(x) / S.H;
   // Long limb structures bunch their vertices at the far end, so judge them by the middle of their extent.
   const mid = (p.min[1] + p.max[1]) / 2 / S.H;
-  if (y > 0.87) return 'Head';
-  if (y > 0.82 && ax < 0.06) return 'Neck';
-  if (y > 0.76 && ax > 0.085) return 'Shoulder';
-  if (ax > 0.1 && y > 0.45 && y <= 0.76) { if (mid > 0.645) return 'Upper arm'; if (mid > 0.605) return 'Elbow'; if (mid > 0.532) return 'Forearm'; return 'Hand'; }
-  if (ax > 0.13 && y > 0.4) return 'Hand';
-  if (y > 0.7) return 'Chest';
+  if (y > 0.87) return 'Cabeza';
+  if (y > 0.82 && ax < 0.06) return 'Cuello';
+  if (y > 0.76 && ax > 0.085) return 'Hombro';
+  if (ax > 0.1 && y > 0.45 && y <= 0.76) { if (mid > 0.645) return 'Brazo'; if (mid > 0.605) return 'Codo'; if (mid > 0.532) return 'Antebrazo'; return 'Mano'; }
+  if (ax > 0.13 && y > 0.4) return 'Mano';
+  if (y > 0.7) return 'Tórax';
   if (y > 0.565) return 'Abdomen';
   if (y > 0.47) return 'Pelvis';
-  if (y > 0.31) return 'Thigh'; if (y > 0.27) return 'Knee'; if (y > 0.06) return 'Leg'; return 'Foot';
+  if (y > 0.31) return 'Muslo'; if (y > 0.27) return 'Rodilla'; if (y > 0.06) return 'Pierna'; return 'Pie';
 }
 
 export const sexOK = (p) => !p.sex || p.sex === S.sex;

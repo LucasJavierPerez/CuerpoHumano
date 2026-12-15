@@ -1,7 +1,7 @@
 // Turning names Claude uses into structures. Importable without a DOM.
 import {GROUPS, displayName} from '../content.js';
 import {S, groupParts, isSkinDetail} from './state.js';
-import {plain} from './util.js';
+import {fold, plain} from './util.js';
 import {search} from './searchbox.js';
 
 // Names to choose from for a phrase: groups and parts, in search order, with the groups' members.
@@ -13,7 +13,7 @@ export function findNames(query) {
 }
 
 // When the phrase isn't in any name ("lumbar vertebrae", "piriformis muscle"): the names sharing most of its words.
-const words = (s) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !/^(muscles?|bones?|the|of|in)$/.test(w))
+const words = (s) => fold(s).split(/[^a-z0-9]+/).filter((w) => w && !/^(muscles?|musculos?|bones?|huesos?|the|of|in|de|del|la|el|los|las|en)$/.test(w))
   .map((w) => w.replace(/ae$/, 'a').replace(/(?<=..[^s])s$/, ''));
 function byWords(query) {
   const want = words(query), seen = new Set(), out = [];

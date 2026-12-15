@@ -10,12 +10,13 @@ const MEMORY = 6;  // turns of a conversation that go back to Claude
 
 function context(about, canShow) {
   const layers = [...S.visible].filter((k) => k !== 'skin').map((k) => SYS[k].name).join(', ');
-  return `You are a warm, exact anatomy tutor inside a 3D body atlas. The learner sees the ${S.sex} body with these layers on: ${layers}.
-${about.length ? `They have selected: ${about.slice(0, 8).map((p) => p.name).join(', ')}.` : 'Nothing is selected.'}
+  const sex = S.sex === 'female' ? 'femenino' : 'masculino';
+  return `Eres un tutor de anatomía cercano y preciso dentro de un atlas corporal en 3D. El usuario ve el cuerpo ${sex} con estas capas activas: ${layers}.
+${about.length ? `Ha seleccionado: ${about.slice(0, 8).map((p) => p.name).join(', ')}.` : 'No hay nada seleccionado.'}
 
-${!canShow ? '' : `Point at what you talk about. Use find_structures to get exact names, then show once with the few structures that answer the question, before you write the answer. Skip showing only when the answer involves no particular structure. Where a question is about a symptom or a condition, show the structures involved.
+${!canShow ? '' : `Señala aquello de lo que hablas. Usa find_structures para obtener los nombres exactos y luego show una vez con las pocas estructuras que respondan a la pregunta, antes de escribir la respuesta. Omite show solo cuando la respuesta no involucre ninguna estructura concreta. Si la pregunta trata sobre un síntoma o una afección, muestra las estructuras implicadas.
 `}
-Answer in at most 110 words of plain prose for a curious adult, with no headings, lists, markdown or talk of tools. Use everyday words and define any medical term you use. If the question is about the learner's own symptoms, give general information and suggest seeing a clinician.`;
+Responde en castellano en un máximo de 110 palabras de prosa sencilla para un adulto curioso, sin encabezados, listas, markdown ni menciones a herramientas. Usa palabras cotidianas y define cualquier término médico que emplees. Si la pregunta es sobre síntomas propios, ofrece información general y sugiere consultar a un profesional de la salud.`;
 }
 
 function toolsFor(ctl) {
@@ -63,8 +64,8 @@ export async function ask(question, history = []) {
     update({text: r.text, done: true});
   } catch (err) {
     if (err?.code === 'cancelled') return;
-    update({done: true, failed: true, retry: err?.code !== 'not_granted', text: err?.code === 'not_granted' ? window.__demoCopy?.line || 'Asking Claude is turned off for this page.'
-      : err?.code === 'rate_limited' ? 'Too many questions at once. Try again in a minute.' : 'Claude could not answer just now.'});
+    update({done: true, failed: true, retry: err?.code !== 'not_granted', text: err?.code === 'not_granted' ? window.__demoCopy?.line || 'Preguntar a Claude está desactivado en esta página.'
+      : err?.code === 'rate_limited' ? 'Demasiadas preguntas seguidas. Inténtalo de nuevo en un minuto.' : 'Claude no pudo responder en este momento.'});
   }
 }
 

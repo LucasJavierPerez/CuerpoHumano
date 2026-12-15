@@ -13,7 +13,7 @@ export let renderer;
 try {
   renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
 } catch (e) {
-  loadFailed('This browser can’t show the 3D body because WebGL is turned off or not available.');
+  loadFailed('Este navegador no puede mostrar el cuerpo en 3D porque WebGL está desactivado o no está disponible.');
   throw e;
 }
 export const sharpRatio = () => Math.min(devicePixelRatio, 2);

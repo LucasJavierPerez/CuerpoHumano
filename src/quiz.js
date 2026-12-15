@@ -41,7 +41,7 @@ export function setUpQuiz() {
 function showPicked() {
   const pool = quizPool();
   S.quiz.count = pool.length;
-  S.sel = {ids: new Set(S.quizPick.size ? pool.map((p) => p.id) : []), title: 'Quiz', kind: 'quiz'};
+  S.sel = {ids: new Set(S.quizPick.size ? pool.map((p) => p.id) : []), title: 'Cuestionario', kind: 'quiz'};
   renderCard(); applyState();
 }
 export function togglePick(key) {
@@ -59,12 +59,12 @@ export function startQuiz() {
 export function nextQ() {
   const z = S.quiz; z.i++; z.answer = null;
   const pool = quizPool(), fresh = pool.filter((p) => !z.asked.has(displayName(p.name)));
-  if (z.i >= z.total || !fresh.length) { z.total = z.i; z.done = true; S.sel = {ids: new Set(), title: 'Quiz', kind: 'quiz'}; renderCard(); applyState(); fitAll(true); return; }
+  if (z.i >= z.total || !fresh.length) { z.total = z.i; z.done = true; S.sel = {ids: new Set(), title: 'Cuestionario', kind: 'quiz'}; renderCard(); applyState(); fitAll(true); return; }
   const p = fresh[Math.floor(Math.random() * fresh.length)]; z.asked.add(displayName(p.name));
   const wide = pool.length < 4 ? quizPool(new Set(['layer:' + p.sys, 'layer:skeletal'])).filter((q) => !pool.some((r) => displayName(r.name) === displayName(q.name))) : [];
   const same = shuffle(pool.filter((q) => q !== p && q.sys === p.sys)), other = shuffle(pool.filter((q) => q !== p && q.sys !== p.sys));
   z.options = shuffle([p, ...[...same, ...other, ...shuffle(wide)].slice(0, 3)]);
-  S.sel = {ids: new Set([p.id]), title: 'Quiz', kind: 'quiz', part: p};
+  S.sel = {ids: new Set([p.id]), title: 'Cuestionario', kind: 'quiz', part: p};
   afterSelect({hash: false});
 }
 export function answerQ(i) {

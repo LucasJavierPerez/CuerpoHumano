@@ -4,7 +4,8 @@ import {SYSTEMS, plainName} from '../content.js';
 export const $ = (s) => document.querySelector(s);
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const slug = (s) => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const SYS = Object.fromEntries(SYSTEMS.map((s) => [s.key, s]));
 export const mode = () => innerWidth <= 600 ? 'phone' : innerWidth <= 1060 ? 'mid' : 'wide';
 export const narrow = () => mode() === 'phone';

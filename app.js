@@ -21,7 +21,7 @@ import {setLead, drawLead} from './src/leader.js';
 // ---------- Loading ----------
 const MODEL = new URL('./model-assets/', import.meta.url);
 const FILES = ['skin', 'skeleton', 'organs', 'vessels', 'nervous', 'muscles'];
-const LOAD_ERROR = 'The body couldn’t load. Check your connection and reload the page.';
+const LOAD_ERROR = 'No se pudo cargar el cuerpo. Comprueba tu conexión y recarga la página.';
 
 // Muscle: fibres follow the uv channel (a tiling normal map along the fibre direction).
 const fibre = new THREE.TextureLoader().load(new URL('muscle-fibre-normal.png', MODEL).href, redraw, undefined, () => {});
@@ -32,7 +32,7 @@ async function load() {
   lightTheRoom();  // the slowest part of starting, so it runs while the files are on their way
   const res = await request; if (!res.ok) throw new Error(`parts.json: ${res.status}`);
   const data = await res.json();
-  $('#credit').textContent = data.credit ? `Anatomy: ${data.credit}.` : '';
+  $('#credit').textContent = data.credit ? 'Anatomía: modelado por Claude; piel de Blender Studio Human Base Meshes (CC0).' : '';
   adopt(data.parts);
   const warped = await warpRequest; if (!warped.ok) throw new Error(`female-warp.json: ${warped.status}`);
   const warp = await readWarp(await warped.json(), gunzip);
@@ -89,7 +89,7 @@ $('#card').addEventListener('click', (e) => {
   else if (act === 'qnext') nextQ();
   else if (opt) answerQ(+opt);
   else if (part) { S.tour = null; selectPart(S.byId.get(part)); }
-  else if (group) selectGroup(GROUPS.find((g) => g.name === group), group === 'Kidneys' || group === 'Lungs' ? null : S.sel?.part?.side);
+  else if (group) selectGroup(GROUPS.find((g) => g.name === group), group === 'Riñones' || group === 'Pulmones' ? null : S.sel?.part?.side);
   else if (q) ask(q);
 });
 $('#card').addEventListener('submit', (e) => { e.preventDefault(); const q = e.target.q.value.trim(); if (q) ask(q, historyOf(S.sel)); });
@@ -318,7 +318,7 @@ addEventListener('hashchange', () => { const s = location.hash.slice(1); if (s &
 setLead('');
 resize();
 requestAnimationFrame(frame);
-(window.__demoCopy?.sample ?? ((p) => p))(window.claude?.use?.('sample'))?.then((s) => { S.sample = s; if (!s) return; $('#q').placeholder = 'Search or ask Claude'; $('#q').setAttribute('aria-label', 'Search structures or ask Claude'); if (S.sel?.kind === 'part') $('#ask').hidden = false; }).catch(() => {});
+(window.__demoCopy?.sample ?? ((p) => p))(window.claude?.use?.('sample'))?.then((s) => { S.sample = s; if (!s) return; $('#q').placeholder = 'Buscar o preguntar a Claude'; $('#q').setAttribute('aria-label', 'Buscar estructuras o preguntar a Claude'); if (S.sel?.kind === 'part') $('#ask').hidden = false; }).catch(() => {});
 // The environment map lives only on the GPU, so it has to be made again.
 canvas.addEventListener('webglcontextrestored', () => { lightTheRoom(); redraw(); });
 load().catch((e) => { console.warn(e); loadFailed(LOAD_ERROR); });

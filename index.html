@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Marrow Body Atlas</title>
+<title>Marrow — Atlas del Cuerpo Humano</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -114,9 +114,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .opt:not(:disabled):hover{border-color:var(--ink)}
 .opt:disabled{cursor:default}
 .opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent);font-weight:500}
-.opt.right::after{content:"Correct";color:var(--ok);font-size:13px}
+.opt.right::after{content:"Correcto";color:var(--ok);font-size:13px}
 .opt.wrong{border-color:var(--bad);text-decoration:line-through;text-decoration-color:var(--bad)}
-.opt.wrong::after{content:"Your answer";color:var(--bad);font-size:13px;text-decoration:none;display:inline-block}
+.opt.wrong::after{content:"Tu respuesta";color:var(--bad);font-size:13px;text-decoration:none;display:inline-block}
 .opt.dim{color:var(--faint)}
 .hint{color:var(--mute);font-size:14px;margin:12px 0 0}
 .quizbtn strong::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:1px}
@@ -200,60 +200,60 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="gl" tabindex="0" aria-label="3D body. Drag to rotate, right-drag or Shift-drag to pan, scroll or pinch to zoom, click or tap a structure to learn about it. Press question mark for keyboard shortcuts."></canvas><svg id="lead" aria-hidden="true"></svg></div>
-<div id="loading"><div id="loadtext">Loading the body</div><div class="bar"><i id="loadbar"></i></div></div>
+<div id="stage"><canvas id="gl" tabindex="0" aria-label="Cuerpo en 3D. Arrastra para rotar, clic derecho o Shift más arrastrar para desplazar, rueda o pellizco para hacer zoom, toca o haz clic en una estructura para aprender sobre ella. Pulsa el signo de interrogación para ver los atajos de teclado."></canvas><svg id="lead" aria-hidden="true"></svg></div>
+<div id="loading"><div id="loadtext">Cargando el cuerpo</div><div class="bar"><i id="loadbar"></i></div></div>
 
-<aside id="rail" aria-label="Find and filter">
+<aside id="rail" aria-label="Buscar y filtrar">
   <div class="titlerow">
-    <div><h1>Marrow Body Atlas</h1><p class="sub">Tap any part of the body to bring it forward and learn what it does.</p></div>
+    <div><h1>Atlas del Cuerpo Humano</h1><p class="sub">Toca cualquier parte del cuerpo para destacarla y descubrir qué hace.</p></div>
   </div>
   <div class="search">
     <svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
-    <input id="q" type="search" placeholder="Search: femur, kneecap, aorta…" autocomplete="off" aria-label="Search structures" aria-controls="results" role="combobox" aria-autocomplete="list" aria-expanded="false">
+    <input id="q" type="search" placeholder="Buscar: fémur, rótula, aorta…" autocomplete="off" aria-label="Buscar estructuras" aria-controls="results" role="combobox" aria-autocomplete="list" aria-expanded="false">
     <p id="qstatus" class="sr" role="status"></p>
     <div id="results" role="listbox" hidden></div>
   </div>
   <section id="layers">
-    <div class="head"><span>Layers</span><span id="count"></span></div>
-    <div class="sexsw" id="sexsw" role="group" aria-label="Figure"><button data-sex="male" aria-pressed="true">Male</button><button data-sex="female" aria-pressed="false">Female</button></div>
+    <div class="head"><span>Capas</span><span id="count"></span></div>
+    <div class="sexsw" id="sexsw" role="group" aria-label="Figura"><button data-sex="male" aria-pressed="true">Masculino</button><button data-sex="female" aria-pressed="false">Femenino</button></div>
     <div class="presets" id="presets">
-      <button data-p="skin" aria-pressed="false" title="The body from outside">Skin</button>
-      <button data-p="atlas" aria-pressed="true" title="Muscles on one side, organs and bones on the other">Atlas</button>
-      <button data-p="muscle" aria-pressed="false" title="The muscle layer under the skin">Muscles</button>
-      <button data-p="organs" aria-pressed="false" title="Organs, vessels and brain inside the skeleton">Organs</button>
-      <button data-p="bones" aria-pressed="false" title="The skeleton alone">Bones</button>
+      <button data-p="skin" aria-pressed="false" title="El cuerpo desde afuera">Piel</button>
+      <button data-p="atlas" aria-pressed="true" title="Músculos de un lado, órganos y huesos del otro">Atlas</button>
+      <button data-p="muscle" aria-pressed="false" title="La capa muscular bajo la piel">Músculos</button>
+      <button data-p="organs" aria-pressed="false" title="Órganos, vasos y cerebro dentro del esqueleto">Órganos</button>
+      <button data-p="bones" aria-pressed="false" title="Solo el esqueleto">Huesos</button>
     </div>
     <ul id="systems"></ul>
   </section>
   <section id="toursec">
-    <div class="head"><span>Learn</span></div>
+    <div class="head"><span>Aprender</span></div>
     <div id="tours"></div>
   </section>
   <p id="credit"></p>
 </aside>
 
 <article id="card" hidden aria-live="polite"></article>
-<div id="views" role="group" aria-label="View">
-  <button data-v="front" aria-pressed="true">Front</button><button data-v="side" aria-pressed="false">Side</button><button data-v="back" aria-pressed="false">Back</button><button data-v="fit" aria-label="Show the whole body">Whole body</button><span class="sep" aria-hidden="true"></span><button class="ic" data-act="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button class="ic" data-act="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="ic" id="helpbtn" aria-pressed="false" aria-expanded="false" aria-controls="helppop" aria-label="Navigation controls" title="Controls (?)">?</button>
+<div id="views" role="group" aria-label="Vista">
+  <button data-v="front" aria-pressed="true">Frente</button><button data-v="side" aria-pressed="false">Perfil</button><button data-v="back" aria-pressed="false">Espalda</button><button data-v="fit" aria-label="Mostrar el cuerpo completo">Cuerpo completo</button><span class="sep" aria-hidden="true"></span><button class="ic" data-act="zoom-out" aria-label="Alejar" title="Alejar (−)">−</button><button class="ic" data-act="zoom-in" aria-label="Acercar" title="Acercar (+)">+</button><button class="ic" id="helpbtn" aria-pressed="false" aria-expanded="false" aria-controls="helppop" aria-label="Controles de navegación" title="Controles (?)">?</button>
 </div>
 <section id="helppop" hidden role="dialog" aria-labelledby="helptitle">
-  <div class="htop"><h2 id="helptitle">Controls</h2><button class="x" id="helpclose" aria-label="Close controls"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
-  <h3>Mouse &amp; Touch</h3>
+  <div class="htop"><h2 id="helptitle">Controles</h2><button class="x" id="helpclose" aria-label="Cerrar controles"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <h3>Ratón y pantalla táctil</h3>
   <dl>
-    <dt>Rotate</dt><dd>Drag · 1-finger drag</dd>
-    <dt>Zoom</dt><dd>Scroll · Pinch</dd>
-    <dt>Pan</dt><dd>Right-drag · <kbd>Shift</kbd> + drag · 2-finger drag</dd>
-    <dt>Inspect</dt><dd>Click or tap any structure</dd>
+    <dt>Rotar</dt><dd>Arrastrar · Arrastrar con 1 dedo</dd>
+    <dt>Zoom</dt><dd>Rueda · Pellizcar</dd>
+    <dt>Desplazar</dt><dd>Clic derecho · <kbd>Shift</kbd> + arrastrar · 2 dedos</dd>
+    <dt>Inspeccionar</dt><dd>Clic o toque en cualquier estructura</dd>
   </dl>
-  <h3>Keyboard</h3>
+  <h3>Teclado</h3>
   <dl>
     <dt>Zoom</dt><dd><kbd>+</kbd> / <kbd>−</kbd></dd>
-    <dt>Rotate</dt><dd><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dd>
-    <dt>Pan</dt><dd><kbd>Shift</kbd> + arrows</dd>
-    <dt>Whole body</dt><dd><kbd>0</kbd></dd>
-    <dt>Search</dt><dd><kbd>/</kbd></dd>
-    <dt>Close</dt><dd><kbd>Esc</kbd></dd>
-    <dt>Controls</dt><dd><kbd>?</kbd></dd>
+    <dt>Rotar</dt><dd><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dd>
+    <dt>Desplazar</dt><dd><kbd>Shift</kbd> + flechas</dd>
+    <dt>Cuerpo completo</dt><dd><kbd>0</kbd></dd>
+    <dt>Buscar</dt><dd><kbd>/</kbd></dd>
+    <dt>Cerrar</dt><dd><kbd>Esc</kbd></dd>
+    <dt>Controles</dt><dd><kbd>?</kbd></dd>
   </dl>
 </section>
 <div id="tip" hidden></div>
